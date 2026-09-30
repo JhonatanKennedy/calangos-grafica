@@ -1,0 +1,73 @@
+schema: spec-driven
+
+# Project context — shown to AI when creating artifacts.
+context: |
+  calangos-grafica is a small ERP for a print shop (gráfica).
+
+  Purpose: an admin registers products and marks which ones are published; a public
+  catalog shows the published ones. There is no pricing engine, no quote flow, no
+  orders, no invoicing, and no inventory movement. `price` is stored data and is
+  never computed, and `quantity` is a stock count, not a package size.
+
+  Domain model — a flat product SKU:
+    Product   id, name, description, price, photoUrl (nullable), quantity,
+              category, published, createdAt, updatedAt
+    Category  id, name, slug
+
+  Stack:
+    Backend   Nest + Prisma, Postgres on Cloud SQL, deployed to Cloud Run.
+              Layering: controller -> service -> repository. Controllers never
+              import Prisma; services hold orchestration and state transitions;
+              repositories hold all queries. DTO validation via class-validator.
+    Frontend  Next.js, one app. Public catalog is SSR/ISR at /, /produtos/:id,
+              /categoria/:slug; /admin is a client-side guarded route group.
+    Repo      npm workspaces monorepo: apps/api, apps/web, packages/shared.
+              packages/shared holds types used by both sides.
+
+  API boundary:
+    /api/public/*   unauthenticated; every field returned is public-safe
+    /api/admin/*    cookie-authenticated
+
+  Auth: a single admin user. Password hashed with argon2. JWT delivered in an
+  HttpOnly, Secure, SameSite=Lax cookie scoped to Path=/api/admin, with login
+  rate-limiting and a tokenVersion for revocation on password change.
+
+  Deploy: two Cloud Run services (Next and Nest) behind one public hostname, so
+  /api/* and the app share an origin. The cookie stays first-party and no CORS
+  configuration is needed. The exact routing mechanism (GCLB path routing vs
+  Next.js rewrites) is still open. Cloud Run scales to zero while Cloud SQL caps
+  connections, so Prisma must use a singleton client with an explicit
+  connection_limit.
+
+  Constraint: keep the dependency count minimal. The approved libraries are listed
+  in CLAUDE.md. Anything beyond that list must be called out explicitly rather than
+  added silently.
+
+  Language: UI strings and category names are pt-BR; code identifiers and commit
+  messages are English.
+
+  Scope discipline: this project is deliberately narrow. Anything resembling a
+  general e-commerce platform (cart, checkout, payment, shipping, multi-vendor,
+  configurable pricing) is out of scope unless the user explicitly asks for it.
+
+# Per-artifact rules — these apply only when the named artifact is being written.
+rules:
+  proposal:
+    - State, for every endpoint the change touches, whether it lives under /api/public or /api/admin
+    - Always include a "Non-goals" section; scope creep is the main risk on this project
+    - If the change adds a dependency, name it and justify it against the minimal-library constraint
+    - If the change adds a product field, say whether that field is safe to expose publicly
+
+  specs:
+    - Any requirement exposing product data publicly must name the exact fields returned
+    - Write requirements as observable behaviour, and give each requirement at least one scenario
+    - Requirements must not assume pricing is computed; price is stored data
+
+  design:
+    - Place each piece of new backend code explicitly in controller, service, or repository
+    - Note any change to the public/admin boundary, even when it only adds a field
+    - State how the change behaves with respect to the auth cookie when it touches /api/admin
+
+  tasks:
+    - Keep tasks small enough to be verified independently
+    - Do not introduce a dependency outside the approved list (CLAUDE.md) without a task that names it
