@@ -1,0 +1,10 @@
+node_modules
+dist
+.next
+coverage
+package-lock.json
+
+# Prettier formats code, not prose. Markdown here is hand-wrapped, and several of the trees that
+# hold it — `.claude/`, `openspec/` — are written and rewritten by tooling, so reformatting them
+# churns files no change owns and re-wraps sentences a human chose the shape of.
+*.md

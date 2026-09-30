@@ -1,0 +1,26 @@
+services:
+  postgres:
+    # Pinned to the same major version as Cloud SQL. A floating tag would let local
+    # development drift onto a version production does not run, which shows up as a
+    # deploy-only failure — exactly the class of bug the pin exists to prevent.
+    image: postgres:16
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: calangos
+      POSTGRES_PASSWORD: calangos
+      POSTGRES_DB: calangos
+    ports:
+      # Host port, overridable so a machine already running Postgres on 5432 can still
+      # start this one. Changing it means changing the port in DATABASE_URL to match.
+      - '${POSTGRES_PORT:-5432}:5432'
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U calangos -d calangos']
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  # Named, so `docker compose down` keeps the data and only `down -v` discards it.
+  postgres-data:

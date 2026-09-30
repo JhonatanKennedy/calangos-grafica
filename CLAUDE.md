@@ -34,8 +34,8 @@ import it from `@calangos/shared` instead.
 
 ## Commands
 
-These are the intended script names. The first scaffolding change must create them in the root
-`package.json`; until it does, they will not resolve.
+Every script below resolves from the repo root. `npm run dev` starts both apps behind one command
+through `scripts/dev.mjs` — the API on `:3000`, the web app on `:3001`.
 
 ```bash
 npm install                    # root; installs every workspace
@@ -44,11 +44,48 @@ npm run dev -w apps/api
 npm run dev -w apps/web
 npm run build
 npm run lint
+npm run format                 # prettier --write
 npm run test                   # unit tests, every workspace
 npm run test:integration       # integration tests (needs a test Postgres)
-npx prisma migrate dev -w apps/api
+npm exec -w apps/api -- prisma migrate dev
 npx shadcn@latest add button   # run from apps/web; vendors a component into the repo
+docker compose up -d           # start the local Postgres
 ```
+
+Both `build` and `dev` build `packages/shared` first, because the apps import it through its
+`exports` map and so cannot type-check until `packages/shared/dist` exists. npm runs workspace
+scripts in glob order rather than dependency order, which puts `packages/shared` last — hence the
+explicit ordering. `npm run dev -w apps/api` on its own skips it, so run `npm run build -w
+packages/shared` first if `dist` is missing.
+
+The API's `build`, `dev` and `test:integration` each run `prisma generate` first, for the same
+reason and with the same failure mode: the API imports `@prisma/client`, whose types live in a
+generated directory that a fresh install does not have, so `nest build` would fail on a checkout
+that has never generated. `npm run build -w apps/api` on its own is fine — the generate step is
+inside that script rather than in the root one.
+
+Prisma commands run through `npm exec -w apps/api -- prisma …`, not `npx prisma … -w apps/api`.
+`-w` is npm's workspace flag, and `npx` forwards it to Prisma, which rejects it as an unknown
+option.
+
+## Local development
+
+Postgres runs in Docker Compose, pinned to the same major version as Cloud SQL so local
+development and production do not diverge in ways that only show up on deploy.
+
+```bash
+docker compose up -d      # start Postgres
+docker compose down       # stop it, keep the data
+docker compose down -v    # stop it and wipe the data volume
+```
+
+`DATABASE_URL` points at `localhost:5432`. The Cloud SQL connector and connection-pool limits
+described under *Deploy constraints* apply to production only — locally Prisma connects
+directly.
+
+`docker-compose.yml` pins `postgres:16`, the same major version as Cloud SQL, publishing on
+`localhost:5432` with a named volume. If something else already holds 5432, set `POSTGRES_PORT`
+in `.env` and change the port in `DATABASE_URL` to match.
 
 ## Backend architecture
 
@@ -304,10 +341,37 @@ Keep the library count minimal. Approved today:
 
 | Workspace | Allowed |
 |---|---|
-| `apps/api` | `@nestjs/{common,core,platform-express,config,jwt}`, `prisma`, `@prisma/client`, `class-validator`, `class-transformer`, `argon2`, `@nestjs/throttler` |
+| `apps/api` | `@nestjs/{common,core,platform-express,config,jwt}`, `prisma`, `@prisma/client`, `@prisma/adapter-pg`, `class-validator`, `class-transformer`, `argon2`, `@nestjs/throttler` |
+| `apps/api` dev | `@nestjs/cli` — provides `nest build` and `nest start --watch` |
 | `apps/web` | `next`, `react`, `react-dom`, `@tanstack/react-query`, `tailwindcss`, `class-variance-authority`, `clsx`, `tailwind-merge`, `lucide-react`, plus the Radix primitive a given shadcn/ui component needs |
-| dev, both | `vitest`, `@vitest/coverage-v8`, `eslint`, `prettier`, `typescript` |
+| `apps/web` build | `@tailwindcss/postcss`, `postcss` — Tailwind's Next.js integration, not optional |
+| `apps/web` dev | `@types/react`, `@types/react-dom` |
+| dev, any workspace | `vitest`, `@vitest/coverage-v8`, `eslint`, `@eslint/js`, `typescript-eslint`, `prettier`, `typescript`, `@types/node` |
+| both apps | `@calangos/shared` — this repo's own types package, always declared as `"*"` |
 | `packages/shared` | none |
+
+`typescript-eslint` and the `@types/*` packages are not conveniences to be trimmed: ESLint cannot
+parse TypeScript without a parser, and `tsc` and `next build` fail without ambient types.
+
+Two versions are pinned deliberately, and will look like staleness to a later reader:
+
+- **`typescript` 5.9.x, not 7.x.** npm's `latest` tag now points at TypeScript 7, but
+  `typescript-eslint@8` declares `typescript >=4.8.4 <6.1.0`. Installing 7 silently breaks
+  `npm run lint`.
+- **`prisma` 7.x, not 8.x.** npm's `latest` for Prisma is currently `8.0.0-rc`, a release
+  candidate. Do not put a fresh project on it.
+
+Prisma 7 keeps the connection URL in `apps/api/prisma.config.ts`, not in `schema.prisma` — the
+schema declares only `provider`. The config file loads the root `.env` with Node's
+`process.loadEnvFile`, so `DATABASE_URL` reaches Prisma without `dotenv`, and application code
+still never reads `process.env`.
+
+Prisma 7 also requires a driver adapter before a `PrismaClient` can be constructed, so
+`@prisma/adapter-pg` is approved. `pg` is **not** listed separately and must not be added: the
+adapter declares it as its own direct dependency, so it is already in the tree, and a direct
+import of it from our code would be a phantom dependency that breaks whenever the adapter
+changes its mind. Nothing needs one — `CREATE DATABASE` and every other statement the
+integration setup runs go through Prisma and the adapter.
 
 Deliberately absent: installed component libraries (Mantine, Chakra, MUI, AntD, DaisyUI),
 TypeORM, Swagger, axios, react-hook-form, Jest, Playwright, Cypress.
@@ -336,10 +400,42 @@ Cloud Run scales to zero and opens many connections, while Cloud SQL caps them. 
 Prisma client via the Cloud SQL connector with an explicit `connection_limit`. This is the most
 common way this exact stack falls over in production.
 
+## OpenSpec artifact rules
+
+These apply only when the named artifact is being written, during `/opsx:propose`. Each one
+exists because of a failure mode this project actually has.
+
+### proposal
+
+- State, for every endpoint the change touches, whether it lives under `/api/public` or
+  `/api/admin`.
+- Always include a **Non-goals** section. Scope creep is the main risk here.
+- If the change adds a dependency, name it and justify it against the minimal-library
+  constraint.
+- If the change adds a product field, say whether that field is safe to expose publicly.
+
+### specs
+
+- Any requirement exposing product data publicly must name the exact fields returned.
+- Write requirements as observable behaviour, and give each requirement at least one scenario.
+- Requirements must not assume pricing is computed — `price` is stored data.
+
+### design
+
+- Place each piece of new backend code explicitly in controller, service, or repository.
+- Note any change to the public/admin boundary, even when it only adds a field.
+- State how the change behaves with respect to the auth cookie when it touches `/api/admin`.
+
+### tasks
+
+- Keep tasks small enough to be verified independently.
+- A task that changes behaviour includes its unit tests in the same task, not a follow-up task.
+- Do not introduce a dependency outside the approved list without a task that names it.
+
 ## Working here
 
 - Plan non-trivial work through OpenSpec (`/opsx:propose`, then `/opsx:apply`). Project context
-  and per-artifact rules live in `openspec/config.yaml`.
+  and the per-artifact rules are above, in this file — there is no `openspec/config.yaml`.
 - New backend code belongs in a module under `apps/api/src/modules/`, split across the three
   layers, not in a service file that reaches for Prisma directly.
 - New logic that a component needs goes in `apps/web/lib/` as a pure function with its own unit
