@@ -33,10 +33,40 @@ if (existsSync(ENV_FILE)) {
   process.loadEnvFile(ENV_FILE);
 }
 
+const TEST_DATABASE_URL = process.env.TEST_DATABASE_URL;
+
 export default defineConfig({
   test: {
     include: ['test/integration/**/*.spec.ts'],
     environment: 'node',
     testTimeout: 30_000,
+    /**
+     * The application boots and reads `DATABASE_URL` through `ConfigService`, so pointing that
+     * variable at the test database is what makes the whole tier run against the database
+     * `globalSetup` migrates. Without it the suites would query whatever `DATABASE_URL` names in
+     * `.env` — the development database — and truncating a table there would delete a
+     * developer's rows. That is the same failure `globalSetup`'s `_test` check exists to prevent,
+     * and it would not have been prevented.
+     *
+     * An empty object when the variable is unset: `globalSetup` is what reports a missing
+     * `TEST_DATABASE_URL`, and it does so with a better message than an unset variable here.
+     */
+    env: TEST_DATABASE_URL == null ? {} : { DATABASE_URL: TEST_DATABASE_URL },
+    /**
+     * Suites in this tier run one at a time, because they share one real database.
+     *
+     * Each product suite clears the table before every test — which is what lets it assert
+     * "the list returns every published product" rather than merely a subset — and two of them
+     * running at once clear it out from under each other. The failure is not subtle when it
+     * happens: it looks like a product that was inserted vanishing. `FIRST`'s *Independent*
+     * would be violated either way, since the suites would be ordering-dependent.
+     *
+     * The cost is seconds, on a tier whose whole point is that it is slower than a unit test.
+     */
+    fileParallelism: false,
+    // Creates the test database if it is missing and migrates it, so the tier is reachable with
+    // only Docker and a `.env`. It also refuses a database whose name does not end in `_test`,
+    // which is the guard that keeps the suites' truncation away from the development rows.
+    globalSetup: ['test/integration/global-setup.mts'],
   },
 });

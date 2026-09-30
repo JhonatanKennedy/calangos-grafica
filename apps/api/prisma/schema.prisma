@@ -5,3 +5,31 @@ generator client {
 datasource db {
   provider = "postgresql"
 }
+
+/// A product the shop offers.
+///
+/// This is the storage row, not the public shape: `published` and the timestamps live here and
+/// are deliberately kept out of `packages/shared`'s `Product`. The repository loads this type,
+/// and `product.mapper.ts` is the only thing that turns it into something the public surface
+/// may return.
+model Product {
+  id          String   @id @default(uuid()) @db.Uuid
+  name        String
+  description String?
+  /// Stored data, never computed. `Decimal` rather than a float, because money that rounds is
+  /// money that disagrees with itself between two requests.
+  price       Decimal  @db.Decimal(10, 2)
+  photoUrl    String?
+  /// A stock count, not a package size.
+  quantity    Int
+  /// A free-text label. The catalog can be filtered by an exact match on it.
+  category    String
+  /// A filter, not data the public surface returns: every product it can return is published.
+  published   Boolean  @default(false)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  /// Covers both catalog list queries — unfiltered and filtered — since both select published
+  /// rows and order them by name.
+  @@index([published, category, name])
+}

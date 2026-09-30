@@ -39,4 +39,15 @@ export default defineConfig({
   datasource: {
     url: process.env.DATABASE_URL ?? UNCONFIGURED_DATABASE_URL,
   },
+  migrations: {
+    /**
+     * Where Prisma 7 keeps the seed hook; it left `package.json`'s `prisma.seed` behind. The
+     * command runs with this workspace as its working directory, so the path is relative to
+     * `apps/api` rather than to the repository root.
+     *
+     * `node` rather than a TypeScript runner: the script is plain ESM, and running it through
+     * `tsx` or similar would add a dependency to execute a file that does not need compiling.
+     */
+    seed: 'node prisma/seed.mjs',
+  },
 });
