@@ -14,7 +14,15 @@ import { configureApp } from '../../src/bootstrap';
 
 const CATALOG_PATH = '/api/public/products';
 
-/** Paths that must stay unreachable until a guard exists to protect them. */
+/**
+ * Paths on the guarded surface, which no unauthenticated caller may reach the far side of.
+ *
+ * These expected `404` until the auth guard landed, and `401` now. The change is the point of the
+ * change rather than a detail of it: a caller without a session must not be able to tell a real
+ * admin route from a path that matches nothing, and `404` on all of them was telling them that
+ * these four exist. The bare prefix and its trailing-slash twin are both listed because they are
+ * two paths to Express and one path to the guard.
+ */
 const ADMIN_PATHS = [
   '/api/admin',
   '/api/admin/',
@@ -59,10 +67,10 @@ describe('the unauthenticated surface', () => {
     expect(response.status).toBe(404);
   });
 
-  it.each(ADMIN_PATHS)('does not serve %s', async (path) => {
+  it.each(ADMIN_PATHS)('refuses %s without a session', async (path) => {
     const response = await fetch(`${baseUrl}${path}`);
 
-    expect(response.status).toBe(404);
+    expect(response.status).toBe(401);
   });
 
   it('sets no cookie on the catalog route', async () => {

@@ -35,6 +35,20 @@ if (existsSync(ENV_FILE)) {
 
 const TEST_DATABASE_URL = process.env.TEST_DATABASE_URL;
 
+/**
+ * The key the tier's own sessions are signed with.
+ *
+ * Fixed and checked in, which would be indefensible for a real deployment and is exactly right
+ * here: nothing these suites issue leaves the machine, and the alternative is worse. Reading
+ * the developer's `JWT_SECRET` would make the tier's behaviour depend on a file that is not in
+ * version control, so a suite could pass locally and fail on a machine whose `.env` was copied
+ * from `.env.example` and never edited.
+ *
+ * It is set through `env` rather than read from `.env` for the same reason `DATABASE_URL` is:
+ * the value this tier runs against is the tier's business, not the environment's.
+ */
+const TEST_JWT_SECRET = 'integration-tier-signing-key-not-used-outside-these-tests';
+
 export default defineConfig({
   test: {
     include: ['test/integration/**/*.spec.ts'],
@@ -51,7 +65,10 @@ export default defineConfig({
      * An empty object when the variable is unset: `globalSetup` is what reports a missing
      * `TEST_DATABASE_URL`, and it does so with a better message than an unset variable here.
      */
-    env: TEST_DATABASE_URL == null ? {} : { DATABASE_URL: TEST_DATABASE_URL },
+    env: {
+      ...(TEST_DATABASE_URL == null ? {} : { DATABASE_URL: TEST_DATABASE_URL }),
+      JWT_SECRET: TEST_JWT_SECRET,
+    },
     /**
      * Suites in this tier run one at a time, because they share one real database.
      *
