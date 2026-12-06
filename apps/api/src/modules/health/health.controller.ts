@@ -1,4 +1,4 @@
-import type { HealthResponse } from '@calangos/shared';
+import type { HealthResponse } from '../../contracts';
 import { Controller, Get } from '@nestjs/common';
 
 /** Identifies this service in the payload. There is no configuration for it yet. */

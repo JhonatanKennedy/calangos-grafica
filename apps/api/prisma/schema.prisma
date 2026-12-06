@@ -33,3 +33,27 @@ model Product {
   /// rows and order them by name.
   @@index([published, category, name])
 }
+
+/// The shop's single admin account.
+///
+/// One row, because there is one admin and no roles. There is no email, no display name and no
+/// reset token: nothing reads them, and a column nothing reads is a column that drifts from
+/// whatever it was believed to mean.
+///
+/// `passwordHash` holds an argon2 hash and never a password. It is a plain `String` because
+/// argon2's encoded output carries its own parameters — salt, memory cost, parallelism — so
+/// there is no length or shape the schema could constrain without restating them wrongly.
+///
+/// `tokenVersion` is what makes a password change end existing sessions: every issued token
+/// carries the version it was signed with, and the guard rejects a token whose version no
+/// longer matches this row. Nothing increments it yet — the endpoint that changes a password is
+/// deferred — but the column and the check land together, so the guard's contract does not
+/// change on the day that endpoint arrives.
+model User {
+  id           String   @id @default(uuid()) @db.Uuid
+  username     String   @unique
+  passwordHash String
+  tokenVersion Int      @default(0)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+}

@@ -3,9 +3,11 @@ import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { PrismaPg } from '@prisma/adapter-pg';
 import { PrismaClient } from '@prisma/client';
+import { hash } from 'argon2';
 
 /**
- * Fills a development database with rows the catalogue can render.
+ * Fills a development database with the rows the catalogue can render, and creates the account
+ * the admin signs in with.
  *
  * Plain `node`, outside the Nest container, wired in through `migrations.seed` in
  * `prisma.config.ts` — which is where Prisma 7 moved the hook, out of `package.json`. It reads
@@ -15,6 +17,9 @@ import { PrismaClient } from '@prisma/client';
  * The identifiers are fixed literals and every write is an `upsert`, so running it twice leaves
  * the same rows rather than a second copy of the catalogue. That is what makes it safe to invoke
  * as part of a routine `migrate dev`, which is exactly what the hook does.
+ *
+ * The one place "upsert" does not mean "write again" is the admin account, whose `update` half is
+ * empty on purpose. The reasoning is beside the call.
  */
 
 const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../../..');
@@ -24,11 +29,35 @@ if (existsSync(ENV_FILE)) {
   process.loadEnvFile(ENV_FILE);
 }
 
-const DATABASE_URL = process.env.DATABASE_URL;
+/**
+ * Reads a variable this script cannot run without.
+ *
+ * Both callers report a missing variable the same way, and the message has to name the *variable*
+ * rather than the symptom: the failure a reader will actually hit is a checkout whose `.env` was
+ * never created, and "copy `.env.example`" is the whole fix.
+ */
+function requireEnv(name) {
+  const value = process.env[name];
 
-if (DATABASE_URL == null || DATABASE_URL === '') {
-  throw new Error('DATABASE_URL is not set. Copy `.env.example` to `.env` at the repository root.');
+  if (value == null || value === '') {
+    throw new Error(
+      `${name} is not set. Copy \`.env.example\` to \`.env\` at the repository root.`,
+    );
+  }
+
+  return value;
 }
+
+const DATABASE_URL = requireEnv('DATABASE_URL');
+
+/**
+ * The admin's credentials, read here and nowhere else.
+ *
+ * The API never reads either variable: once this has run, the credential lives in the database as
+ * an argon2 hash, and the running application has no further use for the plaintext.
+ */
+const ADMIN_USERNAME = requireEnv('ADMIN_USERNAME');
+const ADMIN_PASSWORD = requireEnv('ADMIN_PASSWORD');
 
 /**
  * Photos are left null throughout: the repository holds no product images, and a placeholder URL
@@ -115,6 +144,33 @@ const PRODUCTS = [
 
 const prisma = new PrismaClient({ adapter: new PrismaPg({ connectionString: DATABASE_URL }) });
 
+/**
+ * Creates the admin account if it is absent, and does nothing to it if it is not.
+ *
+ * The `update` half is **empty**, and that is the whole point of this function. A seed that
+ * rewrote `passwordHash` on every run would reset the password to whatever `.env` says — and,
+ * once the endpoint that changes a password exists, would silently discard a password chosen
+ * through it and end every active session on the way, because changing a password is what bumps
+ * `tokenVersion`. After the first run the credential belongs to the database, not to this file.
+ *
+ * The cost is that editing `ADMIN_PASSWORD` afterwards has no effect. Deleting the row and
+ * re-seeding is how you start over, which at least makes the reset deliberate rather than
+ * something that happens on the next `migrate dev`.
+ *
+ * The hash is computed before the upsert, so it is also computed on runs that discard it — about
+ * a tenth of a second, on a command that runs by hand, in exchange for not turning this into a
+ * read-then-write that two concurrent seeds could both win.
+ */
+async function seedAdminUser() {
+  const passwordHash = await hash(ADMIN_PASSWORD);
+
+  await prisma.user.upsert({
+    where: { username: ADMIN_USERNAME },
+    create: { username: ADMIN_USERNAME, passwordHash },
+    update: {},
+  });
+}
+
 try {
   for (const product of PRODUCTS) {
     const { id, ...fields } = product;
@@ -122,7 +178,9 @@ try {
     await prisma.product.upsert({ where: { id }, create: { id, ...fields }, update: fields });
   }
 
-  console.log(`Seeded ${PRODUCTS.length} products.`);
+  await seedAdminUser();
+
+  console.log(`Seeded ${PRODUCTS.length} products and ensured the admin account.`);
 } finally {
   await prisma.$disconnect();
 }

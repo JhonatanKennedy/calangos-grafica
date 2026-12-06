@@ -1,4 +1,4 @@
-import type { Product } from '@calangos/shared';
+import type { Product } from './contracts';
 
 /**
  * The catalog's two paths, relative on purpose: the browser and the server both address them

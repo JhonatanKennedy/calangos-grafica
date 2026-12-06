@@ -1,0 +1,299 @@
+/*
+ * A plate on the proof sheet. No card, no radius, no shadow: a plate is separated from the next
+ * by a rule and by the sheet's own rhythm, which is what keeps the catalog reading as a specimen
+ * rather than as a grid of tiles.
+ */
+.plate {
+  border-top: 1px solid var(--proof-rule-strong);
+  padding-top: clamp(0.9rem, 2vw, 1.5rem);
+}
+
+.body {
+  display: grid;
+  grid-template-columns: minmax(5rem, 0.17fr) minmax(0, 1.12fr) minmax(0, 1fr);
+  gap: clamp(1rem, 3vw, 2.5rem);
+  align-items: stretch;
+}
+
+/* The number rail: plate index at the top, registration target at the foot. */
+.rail {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  padding-top: 0.15rem;
+}
+
+.railHead {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.railLabel {
+  color: var(--proof-muted);
+  font-size: 0.625rem;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+}
+
+.number {
+  color: var(--proof-magenta);
+  font-family: var(--font-display), ui-sans-serif, system-ui, sans-serif;
+  font-size: clamp(3rem, 6.8vw, 6rem);
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.04em;
+  line-height: 0.78;
+}
+
+/* Size and placement only; `GeckoMark` owns the shape and the ink. */
+.geckoMark {
+  max-width: 5.75rem;
+  margin-top: auto;
+}
+
+.media {
+  position: relative;
+  overflow: hidden;
+  aspect-ratio: 3 / 2;
+  border: 1px solid var(--proof-rule-strong);
+  background: var(--proof-paper-raised);
+}
+
+.photo {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 700ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.empty {
+  display: grid;
+  place-items: center;
+}
+
+.emptyMark {
+  width: clamp(4rem, 30%, 9rem);
+  height: auto;
+  opacity: 0.92;
+}
+
+/*
+ * Full-strength inks as fields. The text colour on a saturated field is fixed rather than themed:
+ * a field does not become lighter when the paper becomes black.
+ */
+.fieldMagenta {
+  background: var(--proof-magenta);
+  color: var(--proof-on-color);
+}
+
+.fieldCyan {
+  background: var(--proof-cyan);
+  color: var(--proof-on-color);
+}
+
+.fieldYellow {
+  background: var(--proof-yellow);
+  color: var(--proof-on-color);
+}
+
+.fieldInk {
+  background: var(--proof-ink-fixed);
+  color: var(--proof-paper-fixed);
+}
+
+/*
+ * A ruled spec column, not a second card: the vertical rule and the stretched height turn the
+ * space between the description and the price into the column's margin rather than a gap.
+ */
+.info {
+  display: flex;
+  flex-direction: column;
+  padding-top: 0.1rem;
+  padding-left: clamp(1rem, 2vw, 1.5rem);
+  border-left: 1px solid var(--proof-rule);
+}
+
+/* The stamp holds the column's top-right; category now lives in the ruled spec line. */
+.stampRow {
+  display: flex;
+  justify-content: flex-end;
+}
+
+.stamp {
+  flex: none;
+  padding: 0.32rem 0.55rem 0.28rem;
+  border: 1.5px solid currentColor;
+  font-size: 0.625rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  line-height: 1;
+  white-space: nowrap;
+  text-transform: uppercase;
+}
+
+.in {
+  padding: 0.24rem 0.5rem 0.2rem;
+  border-style: double;
+  border-width: 3px;
+  color: var(--proof-cyan-text);
+  transform: rotate(-1deg);
+}
+
+.low {
+  background: var(--proof-yellow);
+  border-color: var(--proof-on-color);
+  color: var(--proof-on-color);
+  transform: rotate(1.2deg);
+}
+
+/*
+ * Out of stock is the one state printed as a solid key-ink block: it is the final answer, and the
+ * loudest mark on the sheet should be the one that says "no". Low stock is the nudge, so it gets
+ * the yellow field; in stock recedes to a double-ruled cyan label.
+ */
+.out {
+  background: var(--proof-ink-fixed);
+  border-color: var(--proof-ink-fixed);
+  color: var(--proof-paper-fixed);
+  transform: rotate(-2deg);
+}
+
+.name {
+  margin: 0.85rem 0 0.55rem;
+  font-family: var(--font-display), ui-sans-serif, system-ui, sans-serif;
+  font-size: clamp(1.55rem, 3vw, 2.7rem);
+  font-weight: 700;
+  letter-spacing: -0.035em;
+  line-height: 0.98;
+  text-wrap: balance;
+}
+
+.description {
+  max-width: 44ch;
+  color: var(--proof-muted);
+  font-size: 0.9375rem;
+  line-height: 1.55;
+  text-wrap: pretty;
+}
+
+/* Pushed to the foot of the column, so price and stock line up across plates of unequal text. */
+.specs {
+  margin: auto 0 0;
+  padding-top: 1.5rem;
+}
+
+.spec {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.55rem 0;
+  border-top: 1px solid var(--proof-rule);
+}
+
+.spec:last-child {
+  border-bottom: 1px solid var(--proof-rule);
+}
+
+.spec dt {
+  color: var(--proof-muted);
+  font-size: 0.6875rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+
+.spec dd {
+  margin: 0;
+  font-size: 0.9375rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.price {
+  font-family: var(--font-display), ui-sans-serif, system-ui, sans-serif;
+  font-size: clamp(1.35rem, 2.2vw, 1.85rem);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+.action {
+  margin-top: 1rem;
+  color: var(--proof-magenta-text);
+  font-size: 0.625rem;
+  font-weight: 600;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+}
+
+/*
+ * Only the slot's own span moves; the drawn arrow nested inside keeps its rotation. Selecting
+ * every descendant would replace the arrow's transform on hover.
+ */
+.action > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  transition: transform 250ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@media (hover: hover) {
+  .plate:hover .photo {
+    transform: scale(1.03);
+  }
+
+  .plate:hover .action > span {
+    transform: translateX(5px);
+  }
+}
+
+@media (max-width: 780px) {
+  .body {
+    grid-template-columns: 1fr;
+    gap: 1rem;
+  }
+
+  .rail {
+    flex-direction: row;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 1rem;
+    padding-top: 0;
+  }
+
+  .railHead {
+    flex-direction: row;
+    align-items: baseline;
+    gap: 0.65rem;
+  }
+
+  .number {
+    font-size: 3rem;
+  }
+
+  .geckoMark {
+    max-width: 4.5rem;
+    margin-top: 0;
+  }
+
+  .info {
+    padding-top: 0;
+    padding-left: 0;
+    border-left: 0;
+  }
+
+  .name {
+    font-size: clamp(1.75rem, 7.5vw, 2.4rem);
+  }
+
+  .specs {
+    padding-top: 1.25rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .photo,
+  .action > span {
+    transition: none;
+  }
+}

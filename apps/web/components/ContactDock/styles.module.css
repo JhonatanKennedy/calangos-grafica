@@ -1,0 +1,63 @@
+/*
+ * The Contact Dock Exception, recorded in DESIGN.md: these two fixed brand colours are the only
+ * hardcoded values in the public surface. They belong to the channels' own identities and would
+ * lose their job if translated into the proof palette.
+ */
+.dock {
+  position: fixed;
+  right: clamp(0.9rem, 3vw, 1.75rem);
+  bottom: max(1rem, env(safe-area-inset-bottom) + 0.75rem);
+  z-index: 60;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+/* A 48px target; the paper border separates the circle from the sheet without a card or shadow. */
+.link {
+  display: grid;
+  place-items: center;
+  width: 3rem;
+  height: 3rem;
+  border: 2px solid var(--proof-paper);
+  border-radius: 999px;
+  color: #ffffff;
+  text-decoration: none;
+  transition: transform 200ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.glyph {
+  display: block;
+  width: 1.4rem;
+  height: 1.4rem;
+}
+
+.whatsapp {
+  background: #25d366;
+}
+
+.instagram {
+  background: linear-gradient(45deg, #feda77, #f58529 25%, #dd2a7b 55%, #8134af 80%, #515bd4);
+}
+
+.link:focus-visible {
+  outline: 2px solid var(--proof-ink);
+  outline-offset: 3px;
+}
+
+@media (hover: hover) {
+  .link:hover {
+    transform: translateY(-2px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .link {
+    transition: none;
+  }
+
+  .link:hover {
+    transform: none;
+  }
+}
