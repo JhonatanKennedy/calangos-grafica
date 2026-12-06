@@ -20,12 +20,20 @@ export const GLOBAL_PREFIX = 'api';
  *
  * It is registered here, beside the prefix, and for the same reason: the integration tests call
  * `configureApp` rather than restating it, so they exercise the pipe the server runs.
+ *
+ * Exported so a DTO's unit tests can validate against the same three settings. A spec that wrote
+ * them out again would keep passing if `whitelist` were turned off here, and the DTOs' tests are
+ * largely about those settings: `forbidNonWhitelisted` is what refuses a field the contract does
+ * not name, and `transform` (without `enableImplicitConversion`) is what keeps `"5"` from being
+ * accepted as a quantity.
  */
-const VALIDATION_PIPE = new ValidationPipe({
+export const VALIDATION_PIPE_OPTIONS = {
   whitelist: true,
   forbidNonWhitelisted: true,
   transform: true,
-});
+} as const;
+
+const VALIDATION_PIPE = new ValidationPipe(VALIDATION_PIPE_OPTIONS);
 
 export function configureApp(app: INestApplication): INestApplication {
   app.setGlobalPrefix(GLOBAL_PREFIX);
