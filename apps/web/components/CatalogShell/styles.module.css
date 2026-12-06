@@ -1,0 +1,338 @@
+/*
+ * The proof sheet's frame. Everything here is scoped by the `.page` class, so the admin — which
+ * never mounts this component — cannot inherit any of it.
+ */
+.page {
+  --gutter: clamp(1rem, 4vw, 3.25rem);
+  --shell-max: 100rem;
+
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  flex-direction: column;
+  min-height: 100dvh;
+  background: var(--proof-paper);
+  color: var(--proof-ink);
+  font-family: var(--font-body), ui-sans-serif, system-ui, sans-serif;
+  font-synthesis-weight: none;
+}
+
+.page ::selection {
+  background: var(--proof-yellow);
+  color: var(--proof-on-color);
+}
+
+.skip {
+  position: absolute;
+  top: -4rem;
+  left: var(--gutter);
+  z-index: 100;
+  padding: 0.65rem 1rem;
+  background: var(--proof-yellow);
+  color: var(--proof-on-color);
+  font-size: 0.6875rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-decoration: none;
+  text-transform: uppercase;
+}
+
+.skip:focus {
+  top: 1rem;
+}
+
+/*
+ * The trail is a fixed rail at the left edge. The dashed background stays visible on its own;
+ * the gradient is the scroll progress and is painted over it.
+ */
+.trail {
+  position: fixed;
+  inset: 0 auto 0 0;
+  z-index: 50;
+  width: 6px;
+  pointer-events: none;
+  background-image: repeating-linear-gradient(
+    to bottom,
+    var(--proof-rule) 0 1px,
+    transparent 1px 14px
+  );
+}
+
+.trail::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    to bottom,
+    var(--proof-magenta),
+    var(--proof-cyan) 56%,
+    var(--proof-yellow)
+  );
+  transform-origin: top;
+}
+
+@supports (animation-timeline: scroll()) {
+  .trail::after {
+    animation: proofTrail linear both;
+    animation-timeline: scroll(root block);
+  }
+}
+
+@keyframes proofTrail {
+  from {
+    transform: scaleY(0);
+  }
+
+  to {
+    transform: scaleY(1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .trail::after {
+    animation: none;
+    transform: scaleY(0);
+  }
+}
+
+/*
+ * The colour bar. Segments are flex ratios rather than fixed widths so the strip fills any
+ * viewport without a breakpoint.
+ */
+.bar {
+  display: flex;
+  width: 100%;
+  height: 12px;
+  background: var(--proof-ink-fixed);
+}
+
+.bar > span {
+  display: block;
+  height: 100%;
+}
+
+.seg1 {
+  flex: 2.4;
+  background: var(--proof-magenta);
+}
+
+.seg2 {
+  flex: 1.1;
+  background: var(--proof-cyan);
+}
+
+.seg3 {
+  flex: 1.5;
+  background: var(--proof-yellow);
+}
+
+.seg4 {
+  flex: 0.8;
+  background: var(--proof-ink-fixed);
+}
+
+.seg5 {
+  flex: 3.1;
+  background: var(--proof-magenta);
+}
+
+.seg6 {
+  flex: 0.9;
+  background: var(--proof-cyan);
+}
+
+.seg7 {
+  flex: 1.7;
+  background: var(--proof-yellow);
+}
+
+.seg8 {
+  flex: 0.5;
+  background: var(--proof-ink-fixed);
+}
+
+.masthead {
+  position: relative;
+  border-bottom: 1px solid var(--proof-rule-strong);
+}
+
+/*
+ * Crop marks: the short corner rules a proof carries at its trim. Two sit under the colour bar at
+ * the content frame's top corners, two at the sheet's foot. Hairlines at rule strength, and
+ * decorative by definition — the sheet does not actually get cut.
+ */
+.crop {
+  position: absolute;
+  width: 0.75rem;
+  height: 0.75rem;
+  pointer-events: none;
+  border-color: var(--proof-rule-strong);
+  border-style: solid;
+  border-width: 0;
+}
+
+.cropTopLeft {
+  top: 0;
+  left: var(--gutter);
+  border-top-width: 1px;
+  border-left-width: 1px;
+}
+
+.cropTopRight {
+  top: 0;
+  right: var(--gutter);
+  border-top-width: 1px;
+  border-right-width: 1px;
+}
+
+.cropBottomLeft {
+  bottom: 0;
+  left: var(--gutter);
+  border-bottom-width: 1px;
+  border-left-width: 1px;
+}
+
+.cropBottomRight {
+  bottom: 0;
+  right: var(--gutter);
+  border-bottom-width: 1px;
+  border-right-width: 1px;
+}
+
+.inner {
+  width: min(100%, var(--shell-max));
+  margin-inline: auto;
+  padding-inline: var(--gutter);
+}
+
+.annotation {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding-top: 0.75rem;
+  color: var(--proof-muted);
+  font-size: 0.625rem;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+}
+
+.annotationMark {
+  flex: none;
+  width: 1rem;
+  height: 1rem;
+  color: var(--proof-ink);
+}
+
+.annotationRule {
+  flex: 1;
+  height: 1px;
+  background: var(--proof-rule);
+}
+
+.brandRow {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: clamp(1rem, 4vw, 3rem);
+  padding: clamp(1.1rem, 3.5vw, 2.6rem) 0 clamp(1rem, 3vw, 2rem);
+}
+
+.brand {
+  color: var(--proof-ink);
+  font-family: var(--font-display), ui-sans-serif, system-ui, sans-serif;
+  font-size: clamp(2.3rem, 8.6vw, 5.6rem);
+  font-weight: 800;
+  letter-spacing: -0.04em;
+  line-height: 0.82;
+  text-decoration: none;
+  text-wrap: balance;
+}
+
+.brandSecond {
+  margin-left: 0.12em;
+  color: var(--proof-magenta-text);
+  font-weight: 600;
+}
+
+.brand:hover {
+  text-decoration: underline;
+  text-decoration-color: var(--proof-magenta);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 0.12em;
+}
+
+.brand:hover .brandSecond {
+  color: var(--proof-magenta);
+}
+
+.brand:focus-visible {
+  outline: 2px solid var(--proof-magenta-text);
+  outline-offset: 6px;
+}
+
+.logoLabel {
+  flex: none;
+  width: clamp(4.5rem, 9vw, 7.5rem);
+  padding: 0.45rem;
+  background: #ffffff;
+  border: 1px solid var(--proof-rule-strong);
+  transform: rotate(1.6deg);
+}
+
+.logo {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+/*
+ * Grows to take the remaining height, so a short page — the empty catalog, the 404 — still puts
+ * the colophon at the foot of the sheet instead of leaving blank paper beneath it.
+ */
+.content {
+  flex: 1 0 auto;
+  width: min(100%, var(--shell-max));
+  margin-inline: auto;
+  padding-inline: var(--gutter);
+}
+
+.colophon {
+  position: relative;
+  margin-top: clamp(3rem, 9vw, 7rem);
+  /* Keeps the colophon clear of the fixed contact dock when the sheet is scrolled to its foot. */
+  padding-bottom: 6rem;
+}
+
+.footerBar {
+  height: 5px;
+}
+
+.colophonRow {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.5rem 1.5rem;
+  padding: 1rem 0 2.5rem;
+  color: var(--proof-muted);
+  font-size: 0.625rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+
+/*
+ * The imprint column: the proof's own registration note, then who set the sheet. Right-aligned
+ * on the sheet, but left-aligned once the row wraps on a narrow screen, where right alignment
+ * would detach it from the line above.
+ */
+.colophonMeta {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  text-align: right;
+}
+
+@media (max-width: 600px) {
+  .colophonMeta {
+    text-align: left;
+  }
+}

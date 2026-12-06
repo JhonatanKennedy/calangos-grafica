@@ -1,6 +1,28 @@
 import type { Metadata } from 'next';
+import { Archivo, Bricolage_Grotesque } from 'next/font/google';
+import Script from 'next/script';
 import type { ReactNode } from 'react';
 import './globals.css';
+
+/**
+ * The public catalog's two voices: a display face with enough character to carry a masthead and
+ * a plate number, and a text face whose tabular figures keep spec lines aligned.
+ *
+ * Both are exposed as variables rather than applied as a `className` on `<body>`, because the
+ * admin is a separate surface and must not inherit the catalog's typography. `CatalogShell` is
+ * the only thing that reads them.
+ */
+const display = Bricolage_Grotesque({
+  subsets: ['latin'],
+  variable: '--font-display',
+  display: 'swap',
+});
+
+const body = Archivo({
+  subsets: ['latin'],
+  variable: '--font-body',
+  display: 'swap',
+});
 
 export const metadata: Metadata = {
   title: 'Calangos Gráfica',
@@ -30,11 +52,20 @@ try {
  */
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
-    <html lang="pt-BR" suppressHydrationWarning>
-      <head>
-        <script dangerouslySetInnerHTML={{ __html: THEME_BOOTSTRAP }} />
-      </head>
-      <body>{children}</body>
+    <html lang="pt-BR" className={`${display.variable} ${body.variable}`} suppressHydrationWarning>
+      <body>
+        {/*
+         * `next/script`, not a bare `<script>`: React does not execute a script element it
+         * renders on the client, and `beforeInteractive` places this in the initial HTML head,
+         * before first paint, which is the whole point of setting the class here.
+         */}
+        <Script
+          id="theme-bootstrap"
+          strategy="beforeInteractive"
+          dangerouslySetInnerHTML={{ __html: THEME_BOOTSTRAP }}
+        />
+        {children}
+      </body>
     </html>
   );
 }

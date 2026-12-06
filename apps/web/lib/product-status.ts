@@ -11,7 +11,7 @@ const LOW_STOCK_THRESHOLD = 5;
 /**
  * Reads a stock count as something a component can render.
  *
- * A pure function, not a branch inside `ProductCard`, because the rule is not the card's: the
+ * A pure function, not a branch inside `ProductPlate`, because the rule is not the plate's: the
  * admin panel will need the same three levels, and a component that decides availability can
  * only ever be used in the one context where that decision is right.
  *

@@ -1,0 +1,19 @@
+/*
+ * The derived asset is 984 × 234; keeping that ratio here means the caller only chooses a width.
+ * Both the prefixed and unprefixed mask properties are written because Next does not guarantee a
+ * prefixer for a hand-authored module, and the mark is decorative if the mask is unsupported.
+ */
+.mark {
+  display: block;
+  width: 100%;
+  aspect-ratio: 984 / 234;
+  background-color: var(--proof-ink);
+  mask-image: url('/gecko-mark.png');
+  mask-position: left bottom;
+  mask-repeat: no-repeat;
+  mask-size: contain;
+  -webkit-mask-image: url('/gecko-mark.png');
+  -webkit-mask-position: left bottom;
+  -webkit-mask-repeat: no-repeat;
+  -webkit-mask-size: contain;
+}

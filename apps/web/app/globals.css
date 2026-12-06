@@ -60,6 +60,49 @@
   --ring: oklch(0.556 0 0);
 }
 
+/*
+ * The public proof sheet's ink set, scoped to `.catalog` — the class `CatalogShell` puts on the
+ * public pages. Scoping is deliberate: the admin keeps the shadcn tokens above untouched, and a
+ * public colour can never leak into an admin surface by accident.
+ *
+ * These are the direction contract's values. `-text` variants exist only where the full-strength
+ * ink is too light to carry small type on the paper; the field colours themselves stay at full
+ * strength. `-on-color` is fixed in both themes because a saturated field does not flip when the
+ * paper does.
+ */
+.catalog {
+  color-scheme: light;
+
+  --proof-paper: #f6f1e7;
+  --proof-paper-fixed: #f6f1e7;
+  --proof-paper-raised: #fffdf8;
+  --proof-ink: #17131a;
+  --proof-ink-fixed: #17131a;
+  --proof-on-color: #17131a;
+  --proof-magenta: #e5177b;
+  --proof-magenta-text: #b80e5e;
+  --proof-cyan: #17b0a7;
+  --proof-cyan-text: #0f716c;
+  --proof-yellow: #ffd23f;
+  --proof-rule: color-mix(in srgb, #17131a 18%, transparent);
+  --proof-rule-strong: color-mix(in srgb, #17131a 45%, transparent);
+  --proof-muted: color-mix(in srgb, #17131a 68%, transparent);
+}
+
+.dark .catalog {
+  color-scheme: dark;
+
+  --proof-paper: #131116;
+  --proof-paper-raised: #1d1a21;
+  --proof-ink: #f4eee3;
+  --proof-on-color: #17131a;
+  --proof-magenta-text: #ff6fae;
+  --proof-cyan-text: #67ded5;
+  --proof-rule: color-mix(in srgb, #f4eee3 16%, transparent);
+  --proof-rule-strong: color-mix(in srgb, #f4eee3 42%, transparent);
+  --proof-muted: color-mix(in srgb, #f4eee3 64%, transparent);
+}
+
 @theme inline {
   --radius-sm: calc(var(--radius) - 4px);
   --radius-md: calc(var(--radius) - 2px);
