@@ -1,8 +1,10 @@
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
+import { BuyPanel } from '@/components/BuyPanel';
 import { CatalogShell } from '@/components/CatalogShell';
 import { ProductPlate } from '@/components/ProductPlate';
 import { fetchProduct } from '@/lib/catalog';
+import { readContactConfig } from '@/lib/contact-config';
 import { formatPrice } from '@/lib/format-price';
 import { stockLevel } from '@/lib/product-status';
 import { requestOrigin } from '@/lib/request-origin';
@@ -40,6 +42,7 @@ export default async function ProductPage({ params }: ProductPageProps) {
   }
 
   const price = formatPrice(product.price);
+  const contact = readContactConfig();
 
   return (
     <CatalogShell>
@@ -59,6 +62,21 @@ export default async function ProductPage({ params }: ProductPageProps) {
           plate={null}
           headingLevel="h1"
         />
+
+        {/*
+         * Below the plate rather than in its `action` slot: that slot is `aria-hidden`, because
+         * on the catalog it only repeats the surrounding link's label, and an interactive control
+         * must never sit inside it. Without a WhatsApp number there is no conversation to open,
+         * so the panel is absent rather than disabled.
+         */}
+        {contact.whatsapp !== null && (
+          <BuyPanel
+            name={product.name}
+            price={price}
+            stock={product.quantity}
+            whatsapp={contact.whatsapp}
+          />
+        )}
       </main>
     </CatalogShell>
   );

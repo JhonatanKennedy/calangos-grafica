@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import type { ReactNode } from 'react';
+import { ContactDock } from '@/components/ContactDock';
 import { RegistrationMark } from '@/components/RegistrationMark';
 import { ColorBar } from './ColorBar';
 import styles from './styles.module.css';
@@ -80,6 +81,12 @@ export function CatalogShell({ children }: CatalogShellProps) {
           </div>
         </div>
       </footer>
+
+      {/*
+       * The dock is inside the shell rather than the root layout: the shell is the public
+       * surface, so the admin never renders it.
+       */}
+      <ContactDock />
     </div>
   );
 }

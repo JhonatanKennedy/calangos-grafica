@@ -1,0 +1,114 @@
+/*
+ * A ruled strip under the plate, not a card: the same hairline-and-field vocabulary as the rest
+ * of the sheet, with the action printed as a solid magenta field.
+ */
+.panel {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem 1.5rem;
+  margin-top: clamp(1.25rem, 3vw, 2rem);
+  padding-top: 1rem;
+  border-top: 1px solid var(--proof-rule-strong);
+}
+
+.quantity {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.label {
+  color: var(--proof-muted);
+  font-size: 0.6875rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+
+.stepper {
+  display: inline-flex;
+  align-items: center;
+  border: 1px solid var(--proof-rule-strong);
+}
+
+.step {
+  width: 2.5rem;
+  height: 2.5rem;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--proof-ink);
+  font-size: 1.05rem;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.step:disabled {
+  opacity: 0.3;
+  cursor: not-allowed;
+}
+
+.step:focus-visible {
+  outline: 2px solid var(--proof-magenta-text);
+  outline-offset: -3px;
+}
+
+.value {
+  min-width: 2.25rem;
+  font-variant-numeric: tabular-nums;
+  font-size: 0.9375rem;
+  text-align: center;
+}
+
+.unit {
+  color: var(--proof-muted);
+  font-size: 0.6875rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+/* A whole field in the process ink, with the drawn chevron the sheet uses for its text actions. */
+.action {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  padding: 0.8rem 1.25rem;
+  background: var(--proof-magenta);
+  color: var(--proof-on-color);
+  font-size: 0.6875rem;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-decoration: none;
+  text-transform: uppercase;
+}
+
+.action:hover {
+  background: var(--proof-ink-fixed);
+  color: var(--proof-paper-fixed);
+}
+
+.action:focus-visible {
+  outline: 2px solid var(--proof-magenta-text);
+  outline-offset: 3px;
+}
+
+.arrow {
+  width: 0.5rem;
+  height: 0.5rem;
+  border-top: 1.5px solid currentColor;
+  border-right: 1.5px solid currentColor;
+  transform: rotate(45deg);
+}
+
+@media (max-width: 560px) {
+  .quantity {
+    justify-content: space-between;
+    width: 100%;
+  }
+
+  .action {
+    justify-content: center;
+    width: 100%;
+  }
+}
