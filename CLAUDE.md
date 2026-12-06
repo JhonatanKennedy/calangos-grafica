@@ -21,16 +21,16 @@ e-commerce platform, stop and ask.
 apps/
   api/        Nest + Prisma — the REST API
   web/        Next.js — public SSR catalog + /admin route group
-packages/
-  shared/     types shared by both sides (Product, DTOs, enums)
 docs/
   standards/  coding standards with worked examples (read on demand)
 openspec/     OpenSpec planning artifacts
 ```
 
-It is an npm workspaces monorepo. `packages/shared` exists so the `Product` type cannot drift
-between the API and the web app — if you find yourself redefining a domain type in `apps/web`,
-import it from `@calangos/shared` instead.
+It is an npm workspaces monorepo with no shared package. The wire contracts — `HealthResponse`,
+`Product`, `AdminProduct`, `AdminSession` — live in `apps/api/src/contracts.ts` and are
+duplicated in `apps/web/lib/contracts.ts`. The two files must stay identical: a field added to
+one side must be added to the other, and nothing in the build enforces it. Do not reintroduce a
+`packages/` workspace to solve that.
 
 ## Commands
 
@@ -51,12 +51,6 @@ npm exec -w apps/api -- prisma migrate dev
 npx shadcn@latest add button   # run from apps/web; vendors a component into the repo
 docker compose up -d           # start the local Postgres
 ```
-
-Both `build` and `dev` build `packages/shared` first, because the apps import it through its
-`exports` map and so cannot type-check until `packages/shared/dist` exists. npm runs workspace
-scripts in glob order rather than dependency order, which puts `packages/shared` last — hence the
-explicit ordering. `npm run dev -w apps/api` on its own skips it, so run `npm run build -w
-packages/shared` first if `dist` is missing.
 
 The API's `build`, `dev` and `test:integration` each run `prisma generate` first, for the same
 reason and with the same failure mode: the API imports `@prisma/client`, whose types live in a
@@ -86,6 +80,14 @@ directly.
 `docker-compose.yml` pins `postgres:16`, the same major version as Cloud SQL, publishing on
 `localhost:5432` with a named volume. If something else already holds 5432, set `POSTGRES_PORT`
 in `.env` and change the port in `DATABASE_URL` to match.
+
+`.env` also carries the auth settings, and the API refuses to start without `JWT_SECRET` — an
+instance that signed sessions with `undefined` would accept tokens minted against any other
+instance that made the same mistake. `ADMIN_USERNAME` and `ADMIN_PASSWORD` are read only by
+`prisma/seed.mjs`, which creates the account on first run and deliberately never overwrites one
+that already exists, so changing them afterwards has no effect. `npm run test:integration`
+supplies its own `JWT_SECRET` through the Vitest config, so the integration tier does not depend
+on your `.env`.
 
 ## Backend architecture
 
@@ -347,8 +349,6 @@ Keep the library count minimal. Approved today:
 | `apps/web` build | `@tailwindcss/postcss`, `postcss` — Tailwind's Next.js integration, not optional |
 | `apps/web` dev | `@types/react`, `@types/react-dom` |
 | dev, any workspace | `vitest`, `@vitest/coverage-v8`, `eslint`, `@eslint/js`, `typescript-eslint`, `prettier`, `typescript`, `@types/node` |
-| both apps | `@calangos/shared` — this repo's own types package, always declared as `"*"` |
-| `packages/shared` | none |
 
 `typescript-eslint` and the `@types/*` packages are not conveniences to be trimmed: ESLint cannot
 parse TypeScript without a parser, and `tsc` and `next build` fail without ambient types.
