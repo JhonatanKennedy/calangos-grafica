@@ -5,8 +5,7 @@
   "description": "ERP for a print shop: an admin catalog and a public catalog.",
   "license": "UNLICENSED",
   "workspaces": [
-    "apps/*",
-    "packages/*"
+    "apps/*"
   ],
   "engines": {
     "node": ">=22"
@@ -15,8 +14,8 @@
     "source-map-js": "1.2.1"
   },
   "scripts": {
-    "dev": "npm run build -w packages/shared && node scripts/dev.mjs",
-    "build": "npm run build -w packages/shared && npm run build --workspaces --if-present",
+    "dev": "node scripts/dev.mjs",
+    "build": "npm run build --workspaces --if-present",
     "lint": "eslint .",
     "format": "prettier --write .",
     "format:check": "prettier --check .",

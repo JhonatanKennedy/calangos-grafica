@@ -1,4 +1,4 @@
-import type { HealthResponse } from '@calangos/shared';
+import type { HealthResponse } from './contracts';
 
 /**
  * The path is relative on purpose. The browser and the server both address the health route

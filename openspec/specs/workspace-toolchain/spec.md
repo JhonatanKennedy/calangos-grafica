@@ -3,8 +3,8 @@
 ## Purpose
 
 Defines the build, development, testing and database contract that every workspace inherits, so
-the commands `CLAUDE.md` documents and the shared domain types behave identically no matter
-which workspace you are standing in.
+the commands `CLAUDE.md` documents behave identically no matter which workspace you are standing
+in.
 
 ## Requirements
 
@@ -33,28 +33,6 @@ workspace. No workspace SHALL require a command that is not reachable through th
 
 - **WHEN** a developer runs `npm run lint` from the repository root
 - **THEN** every workspace is linted and the command fails if any workspace has a violation
-
-### Requirement: Shared domain types have a single home
-
-The `@calangos/shared` package SHALL be importable from both `apps/api` and `apps/web` as a
-package specifier. Neither application SHALL define its own copy of a domain type that the
-shared package exports.
-
-#### Scenario: The web app imports a shared type
-
-- **WHEN** `apps/web` imports a type the shared package exports
-- **THEN** the import resolves through the package, not through a path alias reaching into
-  another workspace's source tree
-
-#### Scenario: The API imports the same type
-
-- **WHEN** `apps/api` imports that same type
-- **THEN** it resolves to the one declaration the web app sees, so the two cannot drift
-
-#### Scenario: Both applications build from a clean checkout
-
-- **WHEN** `npm run build` runs on a clean checkout with no prior build output
-- **THEN** the shared package is built before its consumers and neither app fails to resolve it
 
 ### Requirement: Local Postgres matches the production major version
 
