@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { Suspense } from 'react';
 import { ADMIN_NEW_PRODUCT_ROUTE } from '@/lib/admin-routes';
 import { AdminProductList } from '@/components/AdminProductList';
 import { Button } from '@/components/ui/button';
@@ -31,7 +32,14 @@ export default function AdminProductsPage() {
         </div>
       </header>
 
-      <AdminProductList />
+      {/*
+       * The list reads its filters from `useSearchParams`, and this route is statically
+       * prerendered. Next requires a Suspense boundary above that read; the fallback is the same
+       * sentence the list shows while its query is pending.
+       */}
+      <Suspense fallback={<p className="text-muted-foreground">Carregando produtos…</p>}>
+        <AdminProductList />
+      </Suspense>
     </div>
   );
 }
