@@ -24,7 +24,9 @@ import { AdminProviders } from './providers';
  * never of whether the data is protected.
  */
 export const metadata: Metadata = {
-  title: 'Calangos Gráfica — Administração',
+  // `absolute` opts out of the root layout's site-name template: this string is already the full
+  // title, and letting the template append the shop name again would read as a mistake.
+  title: { absolute: 'Calangos Gráfica — Administração' },
   // The console is for one person and is not a page to be found. Next renders `noindex` for the
   // whole tree without asking each route to remember it.
   robots: { index: false, follow: false },

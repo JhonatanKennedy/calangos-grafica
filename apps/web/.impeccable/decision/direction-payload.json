@@ -1,0 +1,143 @@
+{
+  "title": "Escolha o mundo visual",
+  "question": "O sorteio atribuiu Catálogo-prova. Mantenha, escolha uma alternativa ou role de novo.",
+  "options": [
+    {
+      "id": "assigned",
+      "label": "Catálogo-prova",
+      "kicker": "THE ROLL",
+      "lineage": "provas de cor e catálogos de tipo",
+      "thesis": "O catálogo como uma prova de impressão: cada produto é uma prancha numerada com ficha técnica, preço e estoque.",
+      "palette": ["#17131A", "#F6F1E7", "#E5177B", "#17B0A7", "#FFD23F"],
+      "materials": ["papel offset", "tinta offset", "marcas de corte e registro", "barras de cor"],
+      "viewport": "Masthead grande, barra de cor no topo e o primeiro produto como uma prancha de largura inteira, com número, foto, ficha técnica e preço.",
+      "risk": "Pode parecer portfólio de estúdio de design, não gráfica de bairro, se a ficha técnica virar decoração.",
+      "raised": [
+        {
+          "from": "pop-culture-shelf-menhera-pastel-grimness",
+          "raise": "O gecko vira unidade estrutural — motivo de registro que carrega estado —, nunca adesivo decorativo."
+        },
+        {
+          "from": "vernacular-ephemera-well-traveled-passport",
+          "raise": "O estoque vira um carimbo com espaço real na prancha, não um pill genérico."
+        },
+        {
+          "from": "architecture-inhabitable-space-versailles-bosquet-vistas",
+          "raise": "Uma linha axial única conduz do masthead à prancha, em vez de uma grade sem hierarquia."
+        },
+        {
+          "from": "reefs-bioluminescent-nocturnal-plankton-wake-stars",
+          "raise": "Uma interação assinatura: percorrer as pranchas deixa um rastro visível de cor."
+        }
+      ]
+    },
+    {
+      "id": "model-pick",
+      "label": "Comanda de gráfica",
+      "kicker": "IMPECCABLE’S PICK",
+      "lineage": "comandas de serviço e talões de gráfica",
+      "thesis": "Cada produto é uma comanda de serviço: ficha de papel, campos preenchidos e carimbo de estoque.",
+      "palette": ["#E8DCC4", "#1C1A17", "#E5177B", "#F58A1F", "#2B59C3"],
+      "materials": ["papel manilha", "carbono", "carimbo de borracha", "caneta esferográfica"],
+      "viewport": "Uma comanda grande e legível com o primeiro produto preenchido; preço e estoque em campos carimbados, não em badges.",
+      "risk": "É a direção mais literal; sem tipografia e grid firmes, vira fantasia de escritório.",
+      "case": "Preço e estoque já nascem como campos de formulário; a gráfica se reconhece no artefato."
+    },
+    {
+      "id": "challenger-hypercard",
+      "label": "Pilha HyperCard",
+      "verdict": "competitive",
+      "lineage": "pilhas HyperCard em preto e branco",
+      "thesis": "O catálogo como uma pilha de cartas que se abrem, com botões desenhados à mão.",
+      "palette": ["#000000", "#FFFFFF", "#BDBDBD", "#6E6E6E"],
+      "materials": ["1-bit", "stipple e dither", "bordas desenhadas à mão"],
+      "viewport": "Um índice em pilha: cartas de produto com borda desenhada e botões que levam à próxima carta.",
+      "case": "Mapeia produto a carta e navegação a pilha; perde identificação com a gráfica.",
+      "risk": "Vira nostalgia de computador, não identidade de uma gráfica B2C.",
+      "hero": "https://impeccable.style/worlds/cards/medium-native-hypercard-stack-shoebox-hero.webp",
+      "board": "https://impeccable.style/worlds/cards/medium-native-hypercard-stack-shoebox.webp"
+    },
+    {
+      "id": "challenger-seven-segment",
+      "label": "Display de sete segmentos",
+      "verdict": "competitive",
+      "lineage": "totens de preço, placares e relógios de sete segmentos",
+      "thesis": "Preço e estoque como displays de segmentos; o catálogo como um painel de sinalização.",
+      "palette": ["#080808", "#FF2020", "#FFB000", "#39FF14", "#1A1A1A"],
+      "materials": ["LED", "células apagadas", "polímero fosco"],
+      "viewport": "Um totem de preço como índice; cada produto ocupa uma faixa de segmentos com preço e estoque acesos.",
+      "case": "Excelente para preço e estoque; fraco para a identidade B2C da gráfica.",
+      "risk": "Pode parecer posto de gasolina ou placar, não catálogo de impressos.",
+      "hero": "https://impeccable.style/worlds/cards/signals-instruments-seven-segment-alarm-clock-hero.webp",
+      "board": "https://impeccable.style/worlds/cards/signals-instruments-seven-segment-alarm-clock.webp"
+    },
+    {
+      "id": "challenger-pastel",
+      "label": "Mascote pastel",
+      "verdict": "declined",
+      "lineage": "character sheets de mascote pop",
+      "thesis": "Um mascote fofo com acessórios de hardware e rosa-candy como chão.",
+      "palette": ["#FF9EC4", "#B8F2DD", "#111111"],
+      "materials": ["traço preto pesado", "motivo de cruz repetido"],
+      "viewport": "Personagem centralizado, acessórios de hardware e borda de cruzes.",
+      "risk": "O universo é de colecionável pop, não de uma gráfica.",
+      "kept": "Mascote com função estrutural, não decorativa.",
+      "hero": "https://impeccable.style/worlds/cards/pop-culture-shelf-menhera-pastel-grimness-hero.webp",
+      "board": "https://impeccable.style/worlds/cards/pop-culture-shelf-menhera-pastel-grimness.webp"
+    },
+    {
+      "id": "challenger-passport",
+      "label": "Passaporte carimbado",
+      "verdict": "declined",
+      "lineage": "passaportes e vistos acumulados",
+      "thesis": "Um documento que acumula carimbos, vistos e marcas oficiais como registro.",
+      "palette": ["#6E1B2A", "#C9A227", "#EFD9E0", "#B9D8C2"],
+      "materials": ["papel de segurança", "guilloché", "tinta de carimbo"],
+      "viewport": "Página de dados com linhas OCR-B e carimbos caindo em ângulos variados.",
+      "risk": "O visitante não se identifica com imigração e burocracia de fronteira.",
+      "kept": "Estado carimbado ocupando espaço real.",
+      "hero": "https://impeccable.style/worlds/cards/vernacular-ephemera-well-traveled-passport-hero.webp",
+      "board": "https://impeccable.style/worlds/cards/vernacular-ephemera-well-traveled-passport.webp"
+    },
+    {
+      "id": "challenger-versailles",
+      "label": "Jardins de Versalhes",
+      "verdict": "declined",
+      "lineage": "jardins barrocos de eixos e parterres",
+      "thesis": "O catálogo como um jardim de eixos, parterres e reveals sucessivos.",
+      "palette": ["#3E6B3A", "#C9B18A", "#B08D57", "#F2F2EA"],
+      "materials": ["topiaria", "cascalho", "bronze dourado", "mármore"],
+      "viewport": "Um eixo central com parterres espelhados e um reveal ao descer.",
+      "risk": "O produto some atrás do cenário; a identificação é com jardim, não com gráfica.",
+      "kept": "Eixo e hierarquia espacial.",
+      "hero": "https://impeccable.style/worlds/cards/architecture-inhabitable-space-versailles-bosquet-vistas-hero.webp",
+      "board": "https://impeccable.style/worlds/cards/architecture-inhabitable-space-versailles-bosquet-vistas.webp"
+    },
+    {
+      "id": "challenger-plankton",
+      "label": "Plâncton bioluminescente",
+      "verdict": "declined",
+      "lineage": "mar noturno bioluminescente",
+      "thesis": "Um campo escuro onde cada interação acende um rastro de luz que se apaga.",
+      "palette": ["#05070A", "#0B5FD1", "#38D6FF", "#9AF2FF"],
+      "materials": ["partículas", "luz elétrica", "escuridão"],
+      "viewport": "Fundo preto, tipografia luminosa fina e rastros seguindo o ponteiro.",
+      "risk": "A identidade é de experiência subaquática, não de gráfica; o catálogo vira tema.",
+      "kept": "Interação que deixa rastro visível.",
+      "hero": "https://impeccable.style/worlds/cards/reefs-bioluminescent-nocturnal-plankton-wake-stars-hero.webp",
+      "board": "https://impeccable.style/worlds/cards/reefs-bioluminescent-nocturnal-plankton-wake-stars.webp"
+    }
+  ],
+  "reroll": { "registers": ["safer", "bolder"] },
+  "buildPath": { "value": "code", "toggle": false },
+  "canon": true,
+  "canonCard": {
+    "label": "O padrão da categoria",
+    "thesis": "A grade de e-commerce que todo catálogo entrega, executada com ofício.",
+    "palette": ["#FFFFFF", "#111827", "#2563EB"],
+    "materials": ["grade limpa", "fotografia de produto"],
+    "viewport": "Cards brancos com foto no topo, nome, preço e um botão.",
+    "risk": "Indistinguível da concorrência por definição."
+  },
+  "steer": true
+}
