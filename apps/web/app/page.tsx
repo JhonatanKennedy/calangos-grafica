@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import type { Metadata } from 'next';
 import { CatalogShell } from '@/components/CatalogShell';
 import { GeckoMark } from '@/components/GeckoMark';
 import { ProductPlate } from '@/components/ProductPlate';
@@ -7,6 +8,7 @@ import { fetchCatalog } from '@/lib/catalog';
 import { formatPrice } from '@/lib/format-price';
 import { stockLevel } from '@/lib/product-status';
 import { requestOrigin } from '@/lib/request-origin';
+import { HOME_DESCRIPTION, SITE_NAME, SITE_TITLE } from '@/lib/seo';
 import styles from './catalog.module.css';
 
 const INDEX_DIGITS = 2;
@@ -14,6 +16,26 @@ const INDEX_DIGITS = 2;
 function twoDigits(value: number): string {
   return String(value).padStart(INDEX_DIGITS, '0');
 }
+
+/**
+ * The catalog's own metadata. `absolute` is deliberate: this page sits in the same route segment as
+ * the root layout, so the layout's title template does not apply to it — writing the full title
+ * here keeps the home page's title identical to the site default rather than depending on where
+ * Next applies the template. Open Graph values are likewise written in full.
+ */
+export const metadata: Metadata = {
+  title: { absolute: SITE_TITLE },
+  description: HOME_DESCRIPTION,
+  alternates: { canonical: '/' },
+  openGraph: {
+    type: 'website',
+    locale: 'pt_BR',
+    siteName: SITE_NAME,
+    url: '/',
+    title: SITE_TITLE,
+    description: HOME_DESCRIPTION,
+  },
+};
 
 /**
  * The catalog, rendered on the server as a proof sheet.

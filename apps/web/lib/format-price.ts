@@ -3,7 +3,7 @@
  * constant in one pure function with its own test precisely so that changing it touches one
  * place rather than every component that renders a price.
  */
-const CURRENCY = 'BRL';
+export const PRICE_CURRENCY = 'BRL';
 
 const LOCALE = 'pt-BR';
 
@@ -20,7 +20,7 @@ const LOCALE = 'pt-BR';
  * formatting does not depend on how many decimals the API happened to send.
  */
 export function formatPrice(price: string): string {
-  return new Intl.NumberFormat(LOCALE, { style: 'currency', currency: CURRENCY }).format(
+  return new Intl.NumberFormat(LOCALE, { style: 'currency', currency: PRICE_CURRENCY }).format(
     Number(price),
   );
 }
